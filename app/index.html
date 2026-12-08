@@ -1,3 +1,20 @@
 <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>HYTHM Social</title><style>html,body{margin:0;height:100%;background:#f6f5f2}iframe{border:0;width:100%;height:100%;display:block}</style>
-<iframe src="https://script.google.com/macros/s/AKfycbyuYGnJSuijCFlYf0TlJ2qmOlGKpfB6HGqa6D_Nfa3UymUrVk3lcVlH00HKhrhzOyB3BA/exec" title="HYTHM Social" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+<iframe id="f" credentialless src="https://script.google.com/macros/s/AKfycbyuYGnJSuijCFlYf0TlJ2qmOlGKpfB6HGqa6D_Nfa3UymUrVk3lcVlH00HKhrhzOyB3BA/exec" title="HYTHM Social" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
+<script>
+// The app loads without Google cookies (credentialless), so phones signed in to several Google accounts can open it.
+// This page remembers the login code for the app. It only talks to the HYTHM Social frame inside this page.
+(function () {
+  var K = "hythmCode", f = document.getElementById("f");
+  addEventListener("message", function (e) {
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
+    try { if (!e.source || e.source.parent !== f.contentWindow) return; } catch (x) { return; }
+    var d = e.data || {};
+    try {
+      if (d.hythm === "getCode") e.source.postMessage({hythm: "code", code: localStorage.getItem(K) || ""}, e.origin);
+      else if (d.hythm === "saveCode" && /^[A-Za-z0-9_-]{4,40}$/.test(d.code || "")) localStorage.setItem(K, d.code);
+      else if (d.hythm === "clearCode") localStorage.removeItem(K);
+    } catch (x) {}
+  });
+})();
+</script>
 </html>
