@@ -7,7 +7,9 @@
   var K = "hythmCode", f = document.getElementById("f");
   addEventListener("message", function (e) {
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
-    try { if (!e.source || e.source.parent !== f.contentWindow) return; } catch (x) { return; }
+    var w = e.source, ok = false;   // the app sits two frames below ours (Google adds a sandbox frame)
+    try { for (var i = 0; i < 4 && w && !ok; i++) { ok = w.parent === f.contentWindow; w = w.parent; } } catch (x) {}
+    if (!ok) return;
     var d = e.data || {};
     try {
       if (d.hythm === "getCode") e.source.postMessage({hythm: "code", code: localStorage.getItem(K) || ""}, e.origin);
