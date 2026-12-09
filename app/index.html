@@ -2,9 +2,10 @@
 <iframe id="f" credentialless src="https://script.google.com/macros/s/AKfycbyuYGnJSuijCFlYf0TlJ2qmOlGKpfB6HGqa6D_Nfa3UymUrVk3lcVlH00HKhrhzOyB3BA/exec" title="HYTHM Social" allow="clipboard-read; clipboard-write; fullscreen"></iframe>
 <script>
 // The app loads without Google cookies (credentialless), so phones signed in to several Google accounts can open it.
-// This page remembers the login code for the app. It only talks to the HYTHM Social frame inside this page.
+// That frame forgets its storage on every load, so this page remembers the login code and the last data the app showed
+// (the app then opens at once and refreshes itself). It only talks to the HYTHM Social frame inside this page.
 (function () {
-  var K = "hythmCode", f = document.getElementById("f");
+  var K = "hythmCode", S = "hythmSnap", f = document.getElementById("f");
   addEventListener("message", function (e) {
     if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
     var w = e.source, ok = false;   // the app sits two frames below ours (Google adds a sandbox frame)
@@ -12,9 +13,15 @@
     if (!ok) return;
     var d = e.data || {};
     try {
-      if (d.hythm === "getCode") e.source.postMessage({hythm: "code", code: localStorage.getItem(K) || ""}, e.origin);
+      if (d.hythm === "getCode") {
+        var code = localStorage.getItem(K) || "";
+        e.source.postMessage({hythm: "code", code: code, snap: code ? (localStorage.getItem(S) || "") : ""}, e.origin);
+      }
       else if (d.hythm === "saveCode" && /^[A-Za-z0-9_-]{4,40}$/.test(d.code || "")) localStorage.setItem(K, d.code);
-      else if (d.hythm === "clearCode") localStorage.removeItem(K);
+      else if (d.hythm === "saveSnap" && typeof d.snap === "string" && d.snap.length < 4000000 && localStorage.getItem(K)) {
+        try { localStorage.setItem(S, d.snap); } catch (x) { localStorage.removeItem(S); }
+      }
+      else if (d.hythm === "clearCode") { localStorage.removeItem(K); localStorage.removeItem(S); }
     } catch (x) {}
   });
 })();
